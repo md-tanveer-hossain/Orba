@@ -39,6 +39,8 @@ scene.add(dirLight);
 let pokeState = 0;
 let pokeTime = 0;
 window.addEventListener("pointerdown",(e) => {
+    sliderx=(e.clientX/window.innerWidth)*2-1;
+    slidery=(e.clientY/window.innerHeight)*2-1;
     mouse.x=sliderx;
     mouse.y=-slidery;
     raycaster.setFromCamera(mouse,camera);
@@ -52,6 +54,21 @@ window.addEventListener("pointerdown",(e) => {
 let lastBlinkTime = performance.now();
 let isBlink=false;
 let blink=1;
+
+const baseZ = camera.position.z; // keeps your exact desktop zoom
+
+function updateCameraDistance() {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  // Pull back proportionally on portrait screens so the full sphere fits horizontally
+  camera.position.z = camera.aspect < 1 ? baseZ / camera.aspect : baseZ;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+}
+
+updateCameraDistance();
+window.addEventListener("resize", updateCameraDistance);
+
+
 function draw(){
     let lastTime = performance.now();
     if(lastTime-lastBlinkTime>=3000 && !isBlink){
