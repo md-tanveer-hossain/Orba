@@ -1,0 +1,247 @@
+let sliderx=0;
+window.addEventListener("pointermove",(e) => {
+    sliderx=(e.clientX/window.innerWidth)*2-1;
+});
+let slidery=0;
+window.addEventListener("pointermove",(e) => {
+    slidery=(e.clientY/window.innerHeight)*2-1;
+});
+
+const canvas = document.getElementById("orbacanvas");
+const ctx = canvas.getContext("2d");
+
+const raycaster = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+
+
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);   
+camera.position.z=5;
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const faceTexture = new THREE.CanvasTexture(canvas);
+faceTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+const geometry = new THREE.SphereGeometry(1.5, 64, 64);
+const material = new THREE.MeshStandardMaterial({ map: faceTexture, roughness: 0.65, metalness: 0.05 });
+const orbi = new THREE.Mesh(geometry, material);
+orbi.rotation.order = 'YXZ';
+
+scene.add(orbi);
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.55);
+scene.add(ambientLight);
+const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+dirLight.position.set(3, 4, 5);
+scene.add(dirLight);
+
+let pokeState = 0;
+let pokeTime = 0;
+window.addEventListener("pointerdown",(e) => {
+    mouse.x=sliderx;
+    mouse.y=-slidery;
+    raycaster.setFromCamera(mouse,camera);
+    const hits = raycaster.intersectObject(orbi);
+    if (hits.length > 0){
+        pokeTime=performance.now();
+        pokeState=THREE.MathUtils.randInt(1,2)
+    }
+});
+
+let lastBlinkTime = performance.now();
+let isBlink=false;
+let blink=1;
+function draw(){
+    let lastTime = performance.now();
+    if(lastTime-lastBlinkTime>=3000 && !isBlink){
+        isBlink=!isBlink;
+        lastBlinkTime=lastTime;
+        blink=0.01;
+    }
+    else if(lastTime-lastBlinkTime>=150 && isBlink){
+        isBlink=!isBlink;
+        lastBlinkTime=lastTime;
+        blink=1;
+    }
+
+    if(pokeState !== 0 && performance.now()-pokeTime >= 800){
+        pokeState=0;
+
+    }
+
+    ctx.fillStyle="gold";
+    ctx.fillRect(0, 0, 1200, 600);
+    ctx.lineWidth=7;
+    ctx.lineCap="round";
+
+    //blank state--0
+        if(pokeState===0){
+        ctx.save();
+
+        //left eye
+        ctx.beginPath();
+        ctx.ellipse(530, 270, 36, 36 * blink, 0, 0, Math.PI * 2);
+        ctx.fillStyle="white";
+        ctx.fill();
+        ctx.clip();
+
+        //left pupil
+        ctx.beginPath();
+        ctx.arc(530+ sliderx * 12, 270+ slidery * 10, 18, 0, Math.PI * 2);
+        ctx.fillStyle="black";
+        ctx.fill();
+
+        ctx.restore();
+
+        ctx.save();
+
+        //right eye
+        ctx.beginPath();
+        ctx.ellipse(670, 270, 36, 36 * blink, 0, 0, Math.PI * 2);
+        ctx.fillStyle="white";
+        ctx.fill();
+        ctx.clip();
+
+        //right pupil
+        ctx.beginPath();
+        ctx.arc(670+ sliderx * 12, 270+ slidery * 10, 18, 0, Math.PI * 2);
+        ctx.fillStyle="black";
+        ctx.fill();
+
+        ctx.restore();
+
+        //smile
+        ctx.beginPath();
+        ctx.ellipse(600, 345, 24, 15, 0, 0, Math.PI);
+        ctx.strokeStyle = "black";
+        ctx.lineWidth = 7;
+        ctx.lineCap = "round";
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.lineWidth = 16;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#181818';
+
+        // Left eyebrow (overlaps top of left eyeball)
+        ctx.moveTo(498, 240);
+        ctx.lineTo(562, 240);
+
+        // Right eyebrow (overlaps top of right eyeball)
+        ctx.moveTo(638, 240);
+        ctx.lineTo(702, 240);
+
+        ctx.stroke();
+    }
+
+    //happy squint--1
+        if(pokeState===1){
+        ctx.save();
+
+        //left squint ^^
+        ctx.beginPath();
+        ctx.arc(530,275,22,Math.PI,Math.PI*2);
+        ctx.lineWidth=13;
+        ctx.stroke();
+        //right squint ^^
+        ctx.beginPath();
+        ctx.arc(670,275,22,Math.PI,Math.PI*2);
+        ctx.lineWidth=13
+        ctx.stroke();
+
+        //smile
+        ctx.beginPath();
+        ctx.ellipse(600, 345,32,5, 0, 0, Math.PI);
+        ctx.strokeStyle = "black";
+        ctx.lineWidth =12;
+        ctx.lineCap = "round";
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.lineWidth = 16;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#181818';
+
+        // Left eyebrow (overlaps top of left eyeball)
+        ctx.moveTo(498, 240);
+        ctx.lineTo(562, 240);
+
+        // Right eyebrow (overlaps top of right eyeball)
+        ctx.moveTo(638, 240);
+        ctx.lineTo(702, 240);
+
+        ctx.stroke();
+    }
+
+    //startled state--2
+        if(pokeState===2){
+        ctx.save();
+
+        //left eye
+        ctx.beginPath();
+        ctx.ellipse(530, 270, 42, 42 * blink, 0, 0, Math.PI * 2);
+        ctx.fillStyle="white";
+        ctx.fill();
+        ctx.clip();
+
+        //left pupil
+        ctx.beginPath();
+        ctx.arc(530+ sliderx * 12, 270+ slidery * 10, 10, 0, Math.PI * 2);
+        ctx.fillStyle="black";
+        ctx.fill();
+
+        ctx.restore();
+
+        ctx.save();
+
+        //right eye
+        ctx.beginPath();
+        ctx.ellipse(670, 270, 42, 42 * blink, 0, 0, Math.PI * 2);
+        ctx.fillStyle="white";
+        ctx.fill();
+        ctx.clip();
+
+        //right pupil
+        ctx.beginPath();
+        ctx.arc(670+ sliderx * 12, 270+ slidery * 10, 10, 0, Math.PI * 2);
+        ctx.fillStyle="black";
+        ctx.fill();
+
+        ctx.restore();
+
+        //smile
+        ctx.beginPath();
+        ctx.ellipse(600, 350, 30, 25, 0, 0, Math.PI*2);
+        ctx.strokeStyle = "black";
+        ctx.fillStyle="black";
+        ctx.lineWidth = 7;
+        ctx.lineCap = "round";
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.lineWidth = 16;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#181818';
+
+        // Left eyebrow (overlaps top of left eyeball)
+        ctx.moveTo(498, 235);
+        ctx.lineTo(562, 235);
+
+        // Right eyebrow (overlaps top of right eyeball)
+        ctx.moveTo(638, 235);
+        ctx.lineTo(702, 235);
+
+        ctx.stroke();
+    }
+
+
+    orbi.rotation.y = -Math.PI / 2 + sliderx * 0.15;
+    orbi.rotation.x = slidery * 0.13;
+
+    faceTexture.needsUpdate = true;
+    renderer.render(scene, camera);
+    requestAnimationFrame(draw);
+}
+draw();
