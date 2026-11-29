@@ -40,22 +40,40 @@ let pokeState = 0;
 let pokeTime = 0;
 let outsideState = 0;
 let outsideTime = 0;
-window.addEventListener("pointerdown",(e) => {
-    sliderx=(e.clientX/window.innerWidth)*2-1;
-    slidery=(e.clientY/window.innerHeight)*2-1;
-    mouse.x=sliderx;
-    mouse.y=-slidery;
-    raycaster.setFromCamera(mouse,camera);
+let startX = 0;
+let startY = 0;
+
+window.addEventListener("pointerdown", (e) => {
+    startX = e.clientX;
+    startY = e.clientY;
+
+    sliderx = (e.clientX / window.innerWidth) * 2 - 1;
+    slidery = (e.clientY / window.innerHeight) * 2 - 1;
+    mouse.x = sliderx;
+    mouse.y = -slidery;
+    raycaster.setFromCamera(mouse, camera);
     const hits = raycaster.intersectObject(orbi);
-    if (hits.length > 0){
-        pokeTime=performance.now();
-        pokeState=THREE.MathUtils.randInt(1,2);
-        outsideState=0;
+
+    if (hits.length > 0) {
+        pokeTime = performance.now();
+        pokeState = THREE.MathUtils.randint(1, 2);
+        outsideState = 0;
     }
-    else{
-        outsideState=1;
-        outsideTime=performance.now();
-        pokeState=0;
+});
+
+window.addEventListener("pointerup", (e) => {
+    const dragDistance = Math.hypot(e.clientX - startX, e.clientY - startY);
+    if (dragDistance < 10) {
+        mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+        mouse.y = -((e.clientY / window.innerHeight) * 2 - 1);
+        raycaster.setFromCamera(mouse, camera);
+        const hits = raycaster.intersectObject(orbi);
+
+        if (hits.length === 0) {
+            outsideState = 1;
+            outsideTime = performance.now();
+            pokeState = 0;
+        }
     }
 });
 
