@@ -38,6 +38,8 @@ scene.add(dirLight);
 
 let pokeState = 0;
 let pokeTime = 0;
+let outsideState = 0;
+let outsideTime = 0;
 window.addEventListener("pointerdown",(e) => {
     sliderx=(e.clientX/window.innerWidth)*2-1;
     slidery=(e.clientY/window.innerHeight)*2-1;
@@ -47,7 +49,13 @@ window.addEventListener("pointerdown",(e) => {
     const hits = raycaster.intersectObject(orbi);
     if (hits.length > 0){
         pokeTime=performance.now();
-        pokeState=THREE.MathUtils.randInt(1,2)
+        pokeState=THREE.MathUtils.randInt(1,2);
+        outsideState=0;
+    }
+    else{
+        outsideState=1;
+        outsideTime=performance.now();
+        pokeState=0;
     }
 });
 
@@ -86,6 +94,10 @@ function draw(){
         pokeState=0;
 
     }
+    if(outsideState !== 0 && performance.now()-outsideTime >= 800){
+        outsideState=0;
+
+    }
 
     ctx.fillStyle="gold";
     ctx.fillRect(0, 0, 1200, 600);
@@ -93,7 +105,7 @@ function draw(){
     ctx.lineCap="round";
 
     //blank state--0
-        if(pokeState===0){
+        if(pokeState===0 && outsideState === 0){
         ctx.save();
 
         //left eye
@@ -253,9 +265,76 @@ function draw(){
         ctx.stroke();
     }
 
+    //outise taps
+
+    //outside click annoyed/irritated--1
+        if(outsideState === 1){
+        ctx.save();
+
+        //left eye
+        ctx.beginPath();
+        ctx.ellipse(530, 270, 36, 36 * blink, 0, 0, Math.PI * 2);
+        ctx.fillStyle="white";
+        ctx.fill();
+        ctx.clip();
+
+        //left pupil
+        ctx.beginPath();
+        ctx.arc(530+ sliderx * 12, 270+ slidery * 10, 18, 0, Math.PI * 2);
+        ctx.fillStyle="black";
+        ctx.fill();
+
+        ctx.restore();
+
+        ctx.save();
+
+        //right eye
+        ctx.beginPath();
+        ctx.ellipse(670, 270, 36, 36 * blink, 0, 0, Math.PI * 2);
+        ctx.fillStyle="white";
+        ctx.fill();
+        ctx.clip();
+
+        //right pupil
+        ctx.beginPath();
+        ctx.arc(670+ sliderx * 12, 270+ slidery * 10, 18, 0, Math.PI * 2);
+        ctx.fillStyle="black";
+        ctx.fill();
+
+        ctx.restore();
+
+        //smile
+        ctx.beginPath();
+        ctx.ellipse(600, 358, 24, 13, 0, Math.PI, Math.PI * 2);
+        ctx.strokeStyle = "black";
+        ctx.lineWidth = 7;
+        ctx.lineCap = "round";
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.lineWidth = 16;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#181818';
+
+        // Left eyebrow (overlaps top of left eyeball)
+        ctx.moveTo(498, 226);
+        ctx.lineTo(562, 250);
+
+        // Right eyebrow (overlaps top of right eyeball)
+        ctx.moveTo(638, 250);
+        ctx.lineTo(702, 226);
+
+        ctx.stroke();
+    }
 
     orbi.rotation.y = -Math.PI / 2 + sliderx * 0.15;
     orbi.rotation.x = slidery * 0.13;
+
+    if (outsideState === 1) {
+        const elapsed = performance.now() - outsideTime;
+        const decay = Math.max(0, 1 - elapsed / 600);
+        orbi.rotation.y += Math.sin(elapsed * 0.035) * 0.13 * decay;
+        }
 
     faceTexture.needsUpdate = true;
     renderer.render(scene, camera);
