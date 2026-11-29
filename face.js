@@ -1,3 +1,4 @@
+let audioCtx = null;
 let sliderx=0;
 window.addEventListener("pointermove",(e) => {
     sliderx=(e.clientX/window.innerWidth)*2-1;
@@ -43,10 +44,28 @@ let outsideTime = 0;
 let startX = 0;
 let startY = 0;
 
+function playPoke(){
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    osc.type = "triangle";
+    const gain=audioCtx.createGain();
+    osc.frequency.setValueAtTime(320,now);
+    osc.frequency.exponentialRampToValueAtTime(680,now+0.15);
+    gain.gain.setValueAtTime(0.25, now);
+    gain.gain.setValueAtTime(0.25, now + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now+0.15);
+}
+
 window.addEventListener("pointerdown", (e) => {
+    if (!audioCtx) audioCtx = new AudioContext();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+
     startX = e.clientX;
     startY = e.clientY;
-
     sliderx = (e.clientX / window.innerWidth) * 2 - 1;
     slidery = (e.clientY / window.innerHeight) * 2 - 1;
     mouse.x = sliderx;
@@ -58,9 +77,9 @@ window.addEventListener("pointerdown", (e) => {
         pokeTime = performance.now();
         pokeState = THREE.MathUtils.randInt(1, 2);
         outsideState = 0;
+        playPoke();
     }
 });
-
 window.addEventListener("pointerup", (e) => {
     const dragDistance = Math.hypot(e.clientX - startX, e.clientY - startY);
     if (dragDistance < 10) {
