@@ -91,20 +91,6 @@ window.addEventListener("pointerdown", (e) => {
     startY = e.clientY;
     sliderx = (e.clientX / window.innerWidth) * 2 - 1;
     slidery = (e.clientY / window.innerHeight) * 2 - 1;
-    mouse.x = sliderx;
-    mouse.y = -slidery;
-    raycaster.setFromCamera(mouse, camera);
-    const hits = raycaster.intersectObject(orbi);
-
-    if (hits.length > 0) {
-        pokeTime = performance.now();
-        pokeState = THREE.MathUtils.randInt(1, 2);
-        outsideState = 0;
-    } else {
-        outsideTime = performance.now();
-        outsideState = 1;
-        pokeState = 0;
-    }
 });
 
 window.addEventListener("pointerup", (e) => {
@@ -119,8 +105,14 @@ window.addEventListener("pointerup", (e) => {
         const hits = raycaster.intersectObject(orbi);
 
         if (hits.length > 0) {
+            pokeTime = performance.now();
+            pokeState = THREE.MathUtils.randInt(1, 2);
+            outsideState = 0;
             playPoke();
         } else {
+            outsideTime = performance.now();
+            outsideState = 1;
+            pokeState = 0;
             playIrritated();
         }
     }
