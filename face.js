@@ -60,7 +60,7 @@ const baseZ = camera.position.z; // keeps your exact desktop zoom
 function updateCameraDistance() {
   camera.aspect = window.innerWidth / window.innerHeight;
   // Pull back proportionally on portrait screens so the full sphere fits horizontally
-  camera.position.z = camera.aspect < 1 ? baseZ / camera.aspect : baseZ;
+  camera.position.z = camera.aspect < 1 ? baseZ / (camera.aspect*1.45) : baseZ;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
 }
