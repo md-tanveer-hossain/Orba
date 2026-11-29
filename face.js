@@ -16,20 +16,10 @@ const mouse = new THREE.Vector2();
 
 
 const scene=new THREE.Scene();
-const bgCanvas = document.createElement("canvas");
-bgCanvas.width = 512;
-bgCanvas.height = 512;
-const bgCtx = bgCanvas.getContext("2d");
-const bgGrad = bgCtx.createRadialGradient(256, 256, 30, 256, 256, 260);
-bgGrad.addColorStop(0, "#232946");
-bgGrad.addColorStop(1, "#0b0d17");
-bgCtx.fillStyle = bgGrad;
-bgCtx.fillRect(0, 0, 512, 512);
-scene.background = new THREE.CanvasTexture(bgCanvas);
 
 const camera=new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);   
 camera.position.z=5;
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(window.devicePixelRatio);
 renderer.setSize(window.innerWidth, window.innerHeight);
 document.body.appendChild(renderer.domElement);
@@ -107,7 +97,7 @@ window.addEventListener("pointerdown", (e) => {
 window.addEventListener("pointerup", (e) => {
     if (!audioCtx) audioCtx = new AudioContext({ latencyHint: "interactive" });
     if (audioCtx.state === "suspended") audioCtx.resume();
-
+    
     const dragDistance = Math.hypot(e.clientX - startX, e.clientY - startY);
     if (dragDistance < 25) {
         mouse.x = (e.clientX / window.innerWidth) * 2 - 1;

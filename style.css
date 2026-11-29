@@ -1,0 +1,30 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    overflow: hidden;
+    background: radial-gradient(circle at center, #16224a 0%, #0b0d17 65%, #05070d 100%);
+}
+
+#orbacanvas {
+    display: none;
+}
+
+#bgCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+canvas:not(#bgCanvas):not(#orbacanvas) {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1;
+}
