@@ -56,7 +56,7 @@ window.addEventListener("pointerdown", (e) => {
 
     if (hits.length > 0) {
         pokeTime = performance.now();
-        pokeState = THREE.MathUtils.randint(1, 2);
+        pokeState = THREE.MathUtils.randInt(1, 2);
         outsideState = 0;
     }
 });
