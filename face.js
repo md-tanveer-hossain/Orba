@@ -44,26 +44,23 @@ let outsideTime = 0;
 let startX = 0;
 let startY = 0;
 
-function playPoke(){
+function playPoke() {
     const now = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
     osc.type = "triangle";
-    const gain=audioCtx.createGain();
-    osc.frequency.setValueAtTime(320,now);
-    osc.frequency.exponentialRampToValueAtTime(680,now+0.15);
+    const gain = audioCtx.createGain();
+    osc.frequency.setValueAtTime(320, now);
+    osc.frequency.exponentialRampToValueAtTime(680, now + 0.15);
     gain.gain.setValueAtTime(0.25, now);
     gain.gain.setValueAtTime(0.25, now + 0.04);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
     osc.start(now);
-    osc.stop(now+0.15);
+    osc.stop(now + 0.15);
 }
 
 window.addEventListener("pointerdown", (e) => {
-    if (!audioCtx) audioCtx = new AudioContext();
-    if (audioCtx.state === "suspended") audioCtx.resume();
-
     startX = e.clientX;
     startY = e.clientY;
     sliderx = (e.clientX / window.innerWidth) * 2 - 1;
@@ -77,21 +74,21 @@ window.addEventListener("pointerdown", (e) => {
         pokeTime = performance.now();
         pokeState = THREE.MathUtils.randInt(1, 2);
         outsideState = 0;
-        playPoke();
     }
 });
 window.addEventListener("pointerup", (e) => {
+    if (!audioCtx) audioCtx = new AudioContext({ latencyHint: "interactive" });
+    if (audioCtx.state === "suspended") audioCtx.resume();
+
     const dragDistance = Math.hypot(e.clientX - startX, e.clientY - startY);
     if (dragDistance < 10) {
         mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
-        mouse.y = -((e.clientY / window.innerHeight) * 2 - 1);
+        mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
         raycaster.setFromCamera(mouse, camera);
         const hits = raycaster.intersectObject(orbi);
 
-        if (hits.length === 0) {
-            outsideState = 1;
-            outsideTime = performance.now();
-            pokeState = 0;
+        if (hits.length > 0) {
+            playPoke();
         }
     }
 });
