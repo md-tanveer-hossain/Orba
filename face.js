@@ -22,7 +22,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(window.devicePixelRatio);
 renderer.setSize(window.innerWidth, window.innerHeight);
 document.body.appendChild(renderer.domElement);
-
+renderer.domElement.style.touchAction = "none";
 const faceTexture = new THREE.CanvasTexture(canvas);
 faceTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
 const geometry = new THREE.SphereGeometry(1.5, 64, 64);
@@ -59,6 +59,32 @@ function playPoke() {
     osc.start(now);
     osc.stop(now + 0.15);
 }
+function playIrritated() {
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const filter = audioCtx.createBiquadFilter();
+    const gain = audioCtx.createGain();
+
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(240, now);
+    osc.frequency.linearRampToValueAtTime(220, now + 0.25);
+    osc.frequency.exponentialRampToValueAtTime(185, now + 0.5);
+
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(900, now);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.35, now + 0.05);
+    gain.gain.setValueAtTime(0.35, now + 0.32);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start(now);
+    osc.stop(now + 0.5);
+}
 
 window.addEventListener("pointerdown", (e) => {
     startX = e.clientX;
@@ -74,14 +100,19 @@ window.addEventListener("pointerdown", (e) => {
         pokeTime = performance.now();
         pokeState = THREE.MathUtils.randInt(1, 2);
         outsideState = 0;
+    } else {
+        outsideTime = performance.now();
+        outsideState = 1;
+        pokeState = 0;
     }
 });
+
 window.addEventListener("pointerup", (e) => {
     if (!audioCtx) audioCtx = new AudioContext({ latencyHint: "interactive" });
     if (audioCtx.state === "suspended") audioCtx.resume();
 
     const dragDistance = Math.hypot(e.clientX - startX, e.clientY - startY);
-    if (dragDistance < 10) {
+    if (dragDistance < 25) {
         mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
         mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
         raycaster.setFromCamera(mouse, camera);
@@ -89,6 +120,8 @@ window.addEventListener("pointerup", (e) => {
 
         if (hits.length > 0) {
             playPoke();
+        } else {
+            playIrritated();
         }
     }
 });
